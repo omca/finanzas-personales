@@ -26,7 +26,7 @@ def crear(db: Session, datos: TarjetaCrear) -> Tarjeta:
     _validar_alias(db, datos.alias)
     t = Tarjeta(**datos.model_dump())
     db.add(t)
-    db.commit()
+    db.flush()
     return t
 
 

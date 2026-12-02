@@ -1,4 +1,4 @@
-.PHONY: help up down logs test test-back test-front lint migrate db-test
+.PHONY: help up down logs test test-back test-front lint migrate db-test revisar cargar
 
 help:            ## Muestra esta ayuda
 	@grep -E '^[a-z-]+:.*## ' Makefile | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
@@ -19,6 +19,12 @@ migrate:         ## Aplica migraciones de Alembic
 
 db-test:         ## Crea la base de datos de tests (si el volumen ya existía)
 	docker compose exec -T db sh /docker-entrypoint-initdb.d/01-db-test.sh
+
+revisar:         ## Muestra qué se cargaría: make revisar ARCHIVO=privado/cargas/x.json
+	cd backend && uv run --env-file ../.env python -m app.carga revisar "$(abspath $(ARCHIVO))"
+
+cargar:          ## Respalda y guarda: make cargar ARCHIVO=privado/cargas/x.json
+	cd backend && uv run --env-file ../.env python -m app.carga cargar "$(abspath $(ARCHIVO))"
 
 test: test-back test-front  ## Corre todos los tests
 

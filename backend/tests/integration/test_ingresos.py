@@ -12,7 +12,9 @@ URL = "/api/v1/ingresos/vigente"
 
 
 def _crear(db, monto="1000.00", desde="2026-01-01", moneda="PEN"):
-    return ingresos.crear(db, IngresoCrear(monto_neto=monto, moneda=moneda, vigente_desde=desde))
+    i = ingresos.crear(db, IngresoCrear(monto_neto=monto, moneda=moneda, vigente_desde=desde))
+    db.commit()
+    return i
 
 
 def test_sin_ingreso_vigente_404(api):

@@ -77,7 +77,9 @@ def db(db_limpia, engine_test):
 
 @pytest.fixture
 def tarjeta(db):
-    return tarjetas.crear(db, TarjetaCrear(**TARJETA))
+    t = tarjetas.crear(db, TarjetaCrear(**TARJETA))
+    db.commit()
+    return t
 
 
 def crear_mov(db, tarjeta, **cambios):
@@ -91,7 +93,9 @@ def crear_mov(db, tarjeta, **cambios):
         "origen": "CAPTURA_APP",
         **cambios,
     }
-    return movimientos.crear(db, MovimientoCrear(**datos))
+    m = movimientos.crear(db, MovimientoCrear(**datos))
+    db.commit()
+    return m
 
 
 TARJETA = {"alias": "Visa Demo", "banco": "Banco Demo", "ultimos_4": "0000", "dia_cierre": 10}

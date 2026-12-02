@@ -20,3 +20,8 @@ class TipoMovimiento(StrEnum):
 class OrigenMovimiento(StrEnum):
     CAPTURA_APP = "CAPTURA_APP"
     ESTADO_CUENTA = "ESTADO_CUENTA"
+
+
+class EstadoPeriodo(StrEnum):
+    ABIERTO = "ABIERTO"
+    CONCILIADO = "CONCILIADO"

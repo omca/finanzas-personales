@@ -71,5 +71,5 @@ def crear(db: Session, datos: MovimientoCrear) -> Movimiento:
         periodo_id=periodos.obtener_o_crear(db, tarjeta, fecha_proceso).id,
     )
     db.add(m)
-    db.commit()
+    db.flush()
     return m

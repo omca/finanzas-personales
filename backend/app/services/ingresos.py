@@ -31,5 +31,5 @@ def crear(db: Session, datos: IngresoCrear) -> Ingreso:
         actual.vigente_hasta = datos.vigente_desde - timedelta(days=1)
     nuevo = Ingreso(**datos.model_dump())
     db.add(nuevo)
-    db.commit()
+    db.flush()
     return nuevo
