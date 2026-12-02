@@ -1,4 +1,4 @@
-.PHONY: help up down logs test test-back test-front lint migrate
+.PHONY: help up down logs test test-back test-front lint migrate db-test
 
 help:            ## Muestra esta ayuda
 	@grep -E '^[a-z-]+:.*## ' Makefile | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
@@ -16,6 +16,9 @@ logs:            ## Muestra los logs
 
 migrate:         ## Aplica migraciones de Alembic
 	docker compose exec api alembic upgrade head
+
+db-test:         ## Crea la base de datos de tests (si el volumen ya existía)
+	docker compose exec -T db sh /docker-entrypoint-initdb.d/01-db-test.sh
 
 test: test-back test-front  ## Corre todos los tests
 

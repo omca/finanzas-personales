@@ -1,6 +1,6 @@
 # Finanzas Personales
 
-App web personal (PWA, mobile-first) para analizar los gastos de una tarjeta de crédito a partir de capturas de pantalla y del estado de cuenta: ¿en qué se va el sueldo?
+App web personal (PWA, mobile-first) para analizar los gastos de una tarjeta de crédito ¿en qué se va el sueldo? La app solo consulta; los datos se cargan desde la terminal.
 
 **Stack:** FastAPI · SQLAlchemy · Alembic · MySQL 8.4 · React + TypeScript + Vite · Docker Compose · AWS (planificado)
 

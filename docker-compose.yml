@@ -13,6 +13,7 @@ services:
       - "127.0.0.1:${DB_PORT:-3307}:3306"   # solo accesible desde esta Mac
     volumes:
       - mysql_data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
       interval: 5s

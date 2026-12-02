@@ -16,8 +16,8 @@ Diagrama editable: [`diagramas/arquitectura.drawio`](diagramas/arquitectura.draw
                        └───┬─────────┬───┘
                  /*        │         │   /api/*
              ┌─────────────▼──┐   ┌──▼──────────────────┐
-             │ S3 (React SPA) │   │ FastAPI (contenedor) │──► API de Claude
-             └────────────────┘   └──────────┬───────────┘   (extracción y categorización)
+             │ S3 (React SPA) │   │ FastAPI (contenedor) │
+             └────────────────┘   └──────────┬───────────┘
                                              │ subred privada
                                       ┌──────▼──────┐
                                       │ RDS MySQL 8 │
@@ -25,7 +25,7 @@ Diagrama editable: [`diagramas/arquitectura.drawio`](diagramas/arquitectura.draw
 ```
 
 - Un solo dominio: CloudFront sirve el front y redirige `/api/*` al backend, así el front y la API comparten origen.
-- Las imágenes viajan en el request, se procesan en memoria y **no se persisten**.
+- La app **solo lee**. Los datos se cargan desde la terminal, directo a la base de datos. La app no recibe imágenes.
 
 ## 2. Stack
 
@@ -39,7 +39,6 @@ Las versiones exactas se fijan en los lockfiles (`uv.lock`, `package-lock.json`)
 | Config | pydantic-settings | lee el `.env`; en AWS, variables inyectadas desde Secrets Manager |
 | ORM / migraciones | SQLAlchemy 2 (sync) + Alembic | |
 | Driver MySQL | PyMySQL | puro Python, sin compilar |
-| IA | SDK `anthropic` (Claude, visión) | extracción de capturas y estado de cuenta |
 | Tests backend | pytest + httpx (TestClient) | |
 | Lint backend | ruff | lint y formato en una sola herramienta |
 | Base de datos | MySQL 8.4 LTS | |
@@ -58,7 +57,7 @@ Las versiones exactas se fijan en los lockfiles (`uv.lock`, `package-lock.json`)
 
 ```
 FinanzasPersonales/
-├── docs/                    vision, modelo-datos, arquitectura, specs/
+├── docs/                    arquitectura, diagramas, specs/
 ├── privado/                 datos reales (capturas, análisis) → en .gitignore, NUNCA se sube
 ├── backend/
 │   ├── app/
@@ -68,7 +67,7 @@ FinanzasPersonales/
 │   │   ├── api/v1/          routers por recurso (health, movimientos…)
 │   │   ├── models/          SQLAlchemy
 │   │   ├── schemas/         Pydantic
-│   │   └── services/        lógica (normalización, dedup, conciliación, IA)
+│   │   └── services/        reglas (fechas, periodos, movimientos)
 │   ├── alembic/
 │   ├── tests/
 │   │   ├── unit/
@@ -93,7 +92,7 @@ FinanzasPersonales/
 ## 4. Convenciones de la API
 
 - Prefijo: `/api/v1`.
-- Nombres de recursos en español y plural: `/api/v1/movimientos`, `/api/v1/cargas`.
+- Nombres de recursos en español y plural: `/api/v1/movimientos`, `/api/v1/tarjetas`.
 - Montos: se serializan como **string decimal** (`"125.50"`) para no perder precisión en JS.
 - Fechas: ISO-8601 (`2026-11-10`).
 - Errores: `{"detail": "...", "code": "MOVIMIENTO_NO_ENCONTRADO"}`.
@@ -131,7 +130,7 @@ Cuando la app esté en AWS (Fase 8), ya no hace falta Tailscale: basta con inter
 |---|---|---|
 | **AWS App Runner** | El más simple: contenedor → URL HTTPS | Verificar disponibilidad y estado del servicio al momento de desplegar |
 | **ECS Fargate + ALB** | Estándar y flexible | El ALB tiene un costo fijo mensual |
-| **Lambda + Mangum** (Function URL) | Pago por uso, casi gratis con 1 usuario | Arranque en frío; la extracción con IA puede tardar decenas de segundos |
+| **Lambda + Mangum** (Function URL) | Pago por uso, casi gratis con 1 usuario | Arranque en frío |
 
 En los tres casos el código es el mismo: una imagen Docker de FastAPI. Por eso la decisión puede esperar.
 
@@ -139,5 +138,5 @@ En los tres casos el código es el mismo: una imagen Docker de FastAPI. Por eso 
 
 - **El repo es público.** `.env` y `privado/` (capturas, estados de cuenta, análisis y fixtures con datos reales) van en `.gitignore`.
 - RDS sin acceso público.
-- La API key de Claude solo existe en el backend.
-- En las cargas se validan tipo y tamaño de archivo (solo PNG, JPG y HEIC; tamaño máximo a definir en la spec 002).
+- La API solo tiene endpoints GET.
+- La carga a producción desde la terminal se define en la Fase 8, sin hacer pública la base de datos.

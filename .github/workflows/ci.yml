@@ -19,7 +19,7 @@ jobs:
         image: mysql:8.4
         env:
           MYSQL_ROOT_PASSWORD: root-ci
-          MYSQL_DATABASE: finanzas
+          MYSQL_DATABASE: finanzas_test
           MYSQL_USER: finanzas
           MYSQL_PASSWORD: finanzas-ci
         ports: ["3306:3306"]
@@ -31,7 +31,7 @@ jobs:
       DB_PORT: 3306
       DB_USER: finanzas
       DB_PASSWORD: finanzas-ci
-      DB_NAME: finanzas
+      DB_NAME: finanzas_test
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
